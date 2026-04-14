@@ -64,15 +64,34 @@ export default function AttemptRoutes(app) {
 
       let isCorrect = false;
       if (question.questionType === "Multiple Choice") {
-        const correctChoice = question.choices.find((c) => c.isCorrect);
-        isCorrect = correctChoice && sa.answer === correctChoice.text;
+        // Multiple correct answers: user answer is an array of selected texts
+        const correctTexts = question.choices
+          .filter((c) => c.isCorrect)
+          .map((c) => c.text)
+          .sort();
+        const userSelected = Array.isArray(sa.answer)
+          ? [...sa.answer].sort()
+          : [sa.answer].filter(Boolean).sort();
+        isCorrect =
+          correctTexts.length === userSelected.length &&
+          correctTexts.every((t, i) => t === userSelected[i]);
       } else if (question.questionType === "True False") {
         isCorrect = sa.answer === question.trueFalseAnswer;
       } else if (question.questionType === "Fill in the Blank") {
-        const userAnswer = (sa.answer || "").toString().trim().toLowerCase();
-        isCorrect = question.blanks.some(
-          (b) => b.trim().toLowerCase() === userAnswer
-        );
+        // Multiple blanks: user answer is an object { blankIndex: answerText }
+        const userAnswers = sa.answer || {};
+        const blanks = question.blanks || [];
+        if (blanks.length === 0) {
+          isCorrect = true;
+        } else {
+          isCorrect = blanks.every((blank, index) => {
+            const userAns = (userAnswers[index] || "").toString().trim().toLowerCase();
+            if (!userAns) return false;
+            return (blank.answers || []).some(
+              (a) => a.trim().toLowerCase() === userAns
+            );
+          });
+        }
       }
 
       if (isCorrect) {

@@ -12,7 +12,7 @@ const questionSchema = new mongoose.Schema(
     },
     points: { type: Number, default: 10 },
     question: { type: String, default: "New Question" },
-    // For Multiple Choice: array of { text, isCorrect }
+    // For Multiple Choice: array of { text, isCorrect } - supports multiple correct answers
     choices: {
       type: [
         {
@@ -24,9 +24,14 @@ const questionSchema = new mongoose.Schema(
     },
     // For True/False
     trueFalseAnswer: { type: Boolean, default: true },
-    // For Fill in the Blank: array of possible correct answers
+    // For Fill in the Blank: array of blanks, each with a label and possible answers
     blanks: {
-      type: [String],
+      type: [
+        {
+          text: { type: String, default: "" },
+          answers: { type: [String], default: [] },
+        },
+      ],
       default: [],
     },
   },
