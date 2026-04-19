@@ -1,7 +1,9 @@
 import QuizzesDao from "./dao.js";
+import QuestionsDao from "../Questions/dao.js";
 
 export default function QuizRoutes(app) {
   const dao = QuizzesDao();
+  const questionsDao = QuestionsDao();
 
   const findQuizzesForCourse = async (req, res) => {
     const { courseId } = req.params;
@@ -33,7 +35,13 @@ export default function QuizRoutes(app) {
 
   const updateQuiz = async (req, res) => {
     const { quizId } = req.params;
-    const quizUpdates = req.body;
+    const questions = await questionsDao.findQuestionsForQuiz(quizId);
+    const points = questions.reduce((sum, q) => sum + (q.points || 0), 0);
+    const quizUpdates = {
+      ...req.body,
+      points,
+      numberOfQuestions: questions.length,
+    };
     const status = await dao.updateQuiz(quizId, quizUpdates);
     res.json(status);
   };
